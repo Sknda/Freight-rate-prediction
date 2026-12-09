@@ -83,6 +83,14 @@ Anything learned from data (medians used to fill gaps, the recency weights) is c
 ### December chart
 The December input file has no coordinates or market index. Coordinates come from a city lookup built from the data (each city has exactly one coordinate pair), and `market_index` is each day's median over the December rows of `validation.csv`. Only the date changes, as the scorer requires.
 
+In `validation.csv`, `market_index` has a strong weekly cycle (peaking mid-week and dipping over the weekend and Monday):
+
+| Day | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|---|
+| Average `market_index` | 0.846 | 0.921 | 1.002 | 1.027 | 0.980 | 0.895 | 0.835 |
+
+Because the model has no date or day-of-week feature, the weekly shape of the December chart comes entirely from `market_index`. Even though `market_index` swings from about 0.83 to 1.03, the predicted rate on the December chart moves by only about 2% ($823 to $842). Median rate per mile in the training data varies by only about 2% across weekdays ($2.13 on Sunday/Monday to $2.17 on Thursday), so the model learned a weak sensitivity to `market_index` and translates its large weekly swing into a ~2% rate swing.
+
 ## Limitations
 - There is no earlier December in the data, so the model cannot learn holiday-season effects. The December chart reflects the market index only, and is not a holiday forecast.
 - Some distances are much longer than the straight-line distance between the coordinates (111 training and 34 validation rows exceed 1.6 times the straight-line distance). They were not corrected or removed.
